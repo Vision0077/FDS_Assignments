@@ -331,73 +331,292 @@ int main(){
 </code></pre>
 <h2>7. Stack using linked list: Undo/Redo</h2>
 <p>Run in Ubuntu: <code>g++ p07.cpp -o p07 &amp;&amp; ./p07</code></p>
-<pre><code>#include &lt;bits/stdc++.h&gt;
+<pre><code>
+#include <iostream>
+#include <string>
 using namespace std;
-struct N{ string d; N* nx; };
-void push(N*&amp; t,string s){ t=new N{s,t}; }
-string pop(N*&amp; t){ N* p=t; string s=p-&gt;d; t=p-&gt;nx; delete p; return s; }
-int main(){
-    N *u=0, *r=0;                               // undo stack, redo stack (linked lists)
-    string text, w; int c;
-    do{
-        cout&lt;&lt;&quot;\n1.Type 2.Undo 3.Redo 4.Show 0.Exit: &quot;; cin&gt;&gt;c;
-        if(c==1){ cout&lt;&lt;&quot;Word: &quot;; cin&gt;&gt;w; push(u,text); text+=w+&quot; &quot;; while(r) pop(r); }
-        else if(c==2){ if(u){ push(r,text); text=pop(u); } else cout&lt;&lt;&quot;Nothing to undo\n&quot;; }
-        else if(c==3){ if(r){ push(u,text); text=pop(r); } else cout&lt;&lt;&quot;Nothing to redo\n&quot;; }
-        else if(c==4) cout&lt;&lt;&quot;Text: &quot;&lt;&lt;text&lt;&lt;&quot;\n&quot;;
-    }while(c);
-}</code></pre>
+struct Node
+{
+    string data;
+    Node* next;
+};
+class Stack
+{
+    Node* top;
+public:
+    Stack()
+    {
+        top = NULL;
+    }
+    void push(string x)
+    {
+        Node* newNode = new Node;
+        newNode->data = x;
+        newNode->next = top;
+        top = newNode;
+    }
+    string pop()
+    {
+        if (top == NULL)
+            return "";
+        Node* temp = top;
+        string x = temp->data;
+        top = top->next;
+        delete temp;
+
+        return x;
+    }
+    bool isEmpty()
+    {
+        return top == NULL;
+    }
+    void display()
+    {
+        Node* temp = top;
+        while (temp != NULL)
+        {
+            cout << temp->data << " ";
+            temp = temp->next;
+        }
+        cout << endl;
+    }
+};
+int main()
+{
+    Stack undoStack, redoStack;
+    int choice;
+    string action;
+    do
+    {
+        cout << "\n--- UNDO REDO SYSTEM ---";
+        cout << "\n1. Perform Action";
+        cout << "\n2. Undo";
+        cout << "\n3. Redo";
+        cout << "\n4. Display Current Actions";
+        cout << "\n5. Exit";
+        cout << "\nEnter choice: ";
+        cin >> choice;
+        switch (choice)
+        {
+            case 1:
+                cout << "Enter action: ";
+                cin >> action;
+                undoStack.push(action);
+                while (!redoStack.isEmpty())
+                    redoStack.pop();
+
+                cout << "Action performed!";
+                break;
+            case 2:
+                if (undoStack.isEmpty())
+                {
+                    cout << "Nothing to undo!";
+                }
+                else
+                {
+                    action = undoStack.pop();
+                    redoStack.push(action);
+
+                    cout << "Undo: " << action;
+                }
+                break;
+            case 3:
+                if (redoStack.isEmpty())
+                {
+                    cout << "Nothing to redo!";
+                }
+                else
+                {
+                    action = redoStack.pop();
+                    undoStack.push(action);
+                    cout << "Redo: " << action;
+                }
+                break;
+            case 4:
+                cout << "Current actions: ";
+                undoStack.display();
+                break;
+            case 5:
+                cout << "Exiting...";
+                break;
+            default:
+                cout << "Invalid choice!";
+        }
+    } while (choice != 5);
+    return 0;
+}
+</code></pre>
 <h2>9. Infix to prefix/postfix and evaluation</h2>
 <p>Run in Ubuntu: <code>g++ p09.cpp -o p09 &amp;&amp; ./p09</code></p>
-<pre><code>#include &lt;bits/stdc++.h&gt;
+<pre><code>
+#include <iostream>
+#include <stack>
+#include <string>
+#include <cmath>
 using namespace std;
-int p(char c){ return c==&#x27;^&#x27;?3 : (c==&#x27;*&#x27;||c==&#x27;/&#x27;)?2 : (c==&#x27;+&#x27;||c==&#x27;-&#x27;)?1 : 0; }
+// Operator priority
+int priority(char c)
+{
+    if (c == '^')
+        return 3;
+    if (c == '*' || c == '/')
+        return 2;
+    if (c == '+' || c == '-')
+        return 1;
+    return 0;
+}
+string infixToPostfix(string infix)
+{
+    stack<char> s;
+    string postfix = "";
+    for (int i = 0; i < infix.length(); i++)
+    {
+        char c = infix[i];
 
-string post(string s,bool strict){              // infix -&gt; postfix (strict=1 used for prefix trick)
-    stack&lt;char&gt; st; string o;
-    for(char c:s){
-        if(isalnum(c)) o+=c;
-        else if(c==&#x27;(&#x27;) st.push(c);
-        else if(c==&#x27;)&#x27;){ while(st.top()!=&#x27;(&#x27;){ o+=st.top(); st.pop(); } st.pop(); }
-        else{
-            while(!st.empty() &amp;&amp; (strict ? p(st.top())&gt;p(c) : p(st.top())&gt;=p(c))){ o+=st.top(); st.pop(); }
-            st.push(c);
+        if (c >= '0' && c <= '9')
+            postfix += c;
+
+        else if (c == '(')
+            s.push(c);
+
+        else if (c == ')')
+        {
+            while (!s.empty() && s.top() != '(')
+            {
+                postfix += s.top();
+                s.pop();
+            }
+            if (!s.empty())
+                s.pop();
+        }
+
+        else
+        {
+            while (!s.empty() && s.top() != '(' &&
+                  (priority(s.top()) > priority(c) ||
+                  (priority(s.top()) == priority(c) && c != '^')))
+            {
+                postfix += s.top();
+                s.pop();
+            }
+
+            s.push(c);
         }
     }
-    while(!st.empty()){ o+=st.top(); st.pop(); }
-    return o;
-}
-string prefix(string s){                        // reverse, swap brackets, postfix, reverse
-    reverse(s.begin(),s.end());
-    for(char &amp;c:s) if(c==&#x27;(&#x27;) c=&#x27;)&#x27;; else if(c==&#x27;)&#x27;) c=&#x27;(&#x27;;
-    s=post(s,1); reverse(s.begin(),s.end());
-    return s;
-}
-int ap(int a,int b,char o){ return o==&#x27;+&#x27;?a+b : o==&#x27;-&#x27;?a-b : o==&#x27;*&#x27;?a*b : o==&#x27;/&#x27;?a/b : (int)pow(a,b); }
+    while (!s.empty())
+    {
+        postfix += s.top();
+        s.pop();
+    }
 
-int evalPost(string s){                         // left -&gt; right
-    stack&lt;int&gt; st;
-    for(char c:s){
-        if(isdigit(c)) st.push(c-&#x27;0&#x27;);
-        else{ int b=st.top(); st.pop(); int a=st.top(); st.pop(); st.push(ap(a,b,c)); }
-    }
-    return st.top();
+    return postfix;
 }
-int evalPre(string s){                          // right -&gt; left (operands swap order)
-    stack&lt;int&gt; st;
-    for(int i=s.size()-1;i&gt;=0;i--){
-        char c=s[i];
-        if(isdigit(c)) st.push(c-&#x27;0&#x27;);
-        else{ int a=st.top(); st.pop(); int b=st.top(); st.pop(); st.push(ap(a,b,c)); }
+string postfixToPrefix(string postfix)
+{
+    stack<string> s;
+    for (int i = 0; i < postfix.length(); i++)
+    {
+        char c = postfix[i];
+
+        if (c >= '0' && c <= '9')
+        {
+            s.push(string(1, c));
+        }
+        else
+        {
+            string b = s.top();
+            s.pop();
+
+            string a = s.top();
+            s.pop();
+
+            s.push(string(1, c) + a + b);
+        }
     }
-    return st.top();
+    return s.top();
 }
-int main(){
-    string e; cout&lt;&lt;&quot;Infix (single-digit numbers, no spaces): &quot;; cin&gt;&gt;e;
-    string po=post(e,0), pr=prefix(e);
-    cout&lt;&lt;&quot;Postfix: &quot;&lt;&lt;po&lt;&lt;&quot;\nPrefix : &quot;&lt;&lt;pr&lt;&lt;&quot;\n&quot;;
-    cout&lt;&lt;&quot;Postfix value: &quot;&lt;&lt;evalPost(po)&lt;&lt;&quot;\nPrefix value : &quot;&lt;&lt;evalPre(pr)&lt;&lt;&quot;\n&quot;;
-}</code></pre>
+int evaluatePostfix(string postfix)
+{
+    stack<int> s;
+
+    for (int i = 0; i < postfix.length(); i++)
+    {
+        char c = postfix[i];
+
+        if (c >= '0' && c <= '9')
+            s.push(c - '0');
+
+        else
+        {
+            int b = s.top();
+            s.pop();
+
+            int a = s.top();
+            s.pop();
+
+            if (c == '+')
+                s.push(a + b);
+            else if (c == '-')
+                s.push(a - b);
+            else if (c == '*')
+                s.push(a * b);
+            else if (c == '/')
+                s.push(a / b);
+            else if (c == '^')
+                s.push(pow(a, b));
+        }
+    }
+
+    return s.top();
+}
+int evaluatePrefix(string prefix)
+{
+    stack<int> s;
+    for (int i = prefix.length() - 1; i >= 0; i--)
+    {
+        char c = prefix[i];
+        if (c >= '0' && c <= '9')
+            s.push(c - '0');
+        else
+        {
+            int a = s.top();
+            s.pop();
+            int b = s.top();
+            s.pop();
+            if (c == '+')
+                s.push(a + b);
+            else if (c == '-')
+                s.push(a - b);
+            else if (c == '*')
+                s.push(a * b);
+            else if (c == '/')
+                s.push(a / b);
+            else if (c == '^')
+                s.push(pow(a, b));
+        }
+    }
+    return s.top();
+}
+int main()
+{
+    string infix, postfix, prefix;
+    cout << "Enter infix expression: ";
+    cin >> infix;
+    postfix = infixToPostfix(infix);
+    prefix = postfixToPrefix(postfix);
+    cout << "\nInfix Expression: " << infix;
+    cout << "\nPostfix Expression: " << postfix;
+    cout << "\nPrefix Expression: " << prefix;
+
+    cout << "\nPostfix Evaluation: "
+         << evaluatePostfix(postfix);
+
+    cout << "\nPrefix Evaluation: "
+         << evaluatePrefix(prefix);
+
+    return 0;
+}
+</code></pre>
 <h2>11. Singly linked list: music playlist</h2>
 <p>Run in Ubuntu: <code>g++ p11.cpp -o p11 &amp;&amp; ./p11</code></p>
 <pre><code>#include &lt;bits/stdc++.h&gt;
