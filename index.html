@@ -249,29 +249,86 @@ int main(){
 }</code></pre>
 <h2>6. Queue using array: print job scheduling</h2>
 <p>Run in Ubuntu: <code>g++ p06.cpp -o p06 &amp;&amp; ./p06</code></p>
-<pre><code>#include &lt;bits/stdc++.h&gt;
+<pre><code>#include <iostream>
 using namespace std;
-const int N=5;
-string q[N]; int f=0, r=0, c=0;                 // front, rear, count (circular queue)
+int queue[100];
+int front = -1, rear = -1;
+void enqueue(int x){
+    if (rear == 99)
+    {
+        cout << "Queue is full\n";
+    }
+    else
+    {
+        if (front == -1)
+            front = 0;
+
+        rear++;
+        queue[rear] = x;
+
+        cout << "Task added: " << x << endl;
+    }
+}
+void dequeue(){
+    if (front == -1 || front > rear)
+    {
+        cout << "Queue is empty\n";
+    }
+    else
+    {
+        cout << "Task completed: " << queue[front] << endl;
+        front++;
+    }
+}
+void display(){
+    if (front == -1 || front > rear)
+    {
+        cout << "Queue is empty\n";
+    }
+    else
+    {
+        cout << "Pending tasks: ";
+        for (int i = front; i <= rear; i++)
+        {
+            cout << queue[i] << " ";
+        }
+        cout << endl;
+    }
+}
 int main(){
-    int ch; string j;
-    do{
-        cout&lt;&lt;&quot;\n1.Add print job 2.Print next job 3.Show queue 0.Exit: &quot;; cin&gt;&gt;ch;
-        if(ch==1){
-            if(c==N) cout&lt;&lt;&quot;Queue full\n&quot;;
-            else { cout&lt;&lt;&quot;Job name: &quot;; cin&gt;&gt;j; q[r]=j; r=(r+1)%N; c++; }
+    int choice, x;
+    do
+    {
+        cout << "\n--- TASK SCHEDULING SYSTEM ---";
+        cout << "\n1. Add Task";
+        cout << "\n2. Complete Task";
+        cout << "\n3. Display Tasks";
+        cout << "\n4. Exit";
+        cout << "\nEnter choice: ";
+        cin >> choice;
+        switch (choice)
+        {
+            case 1:
+                cout << "Enter task number: ";
+                cin >> x;
+                enqueue(x);
+                break;
+            case 2:
+                dequeue();
+                break;
+            case 3:
+                display();
+                break;
+            case 4:
+                cout << "Exiting...";
+                break;
+            default:
+                cout << "Invalid choice!";
         }
-        else if(ch==2){
-            if(!c) cout&lt;&lt;&quot;No jobs\n&quot;;
-            else { cout&lt;&lt;&quot;Printing &quot;&lt;&lt;q[f]&lt;&lt;&quot;\n&quot;; f=(f+1)%N; c--; }
-        }
-        else if(ch==3){
-            if(!c) cout&lt;&lt;&quot;Empty&quot;;
-            for(int i=0,k=f;i&lt;c;i++,k=(k+1)%N) cout&lt;&lt;q[k]&lt;&lt;&quot; &quot;;
-            cout&lt;&lt;&quot;\n&quot;;
-        }
-    }while(ch);
-}</code></pre>
+    } while (choice != 4);
+    return 0;
+}
+</code></pre>
 <h2>7. Stack using linked list: Undo/Redo</h2>
 <p>Run in Ubuntu: <code>g++ p07.cpp -o p07 &amp;&amp; ./p07</code></p>
 <pre><code>#include &lt;bits/stdc++.h&gt;
