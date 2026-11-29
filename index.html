@@ -166,20 +166,33 @@ int main()
 }</code></pre>
 <h2>4. Naive string matching</h2>
 <p>Run in Ubuntu: <code>g++ p04.cpp -o p04 &amp;&amp; ./p04</code></p>
-<pre><code>#include &lt;bits/stdc++.h&gt;
+<pre><code>#include <iostream>
+#include <string>
 using namespace std;
-int main(){
-    string t,p;
-    cout&lt;&lt;&quot;Text: &quot;;    getline(cin,t);
-    cout&lt;&lt;&quot;Pattern: &quot;; getline(cin,p);
-    int n=t.size(), m=p.size(), found=0;
-    for(int i=0;i+m&lt;=n;i++){
-        int j=0;
-        while(j&lt;m &amp;&amp; t[i+j]==p[j]) j++;
-        if(j==m){ cout&lt;&lt;&quot;Found at index &quot;&lt;&lt;i&lt;&lt;&quot;: &quot;&lt;&lt;t.substr(i,m)&lt;&lt;&quot;\n&quot;; found=1; }
+int main()
+{
+    string text, pattern;
+    cout << "Enter text: ";
+    getline(cin, text);
+    cout << "Enter pattern: ";
+    getline(cin, pattern);
+    int n = text.length();
+    int m = pattern.length();
+    for (int i = 0; i <= n - m; i++){
+        int j;
+        for (j = 0; j < m; j++)
+        {
+            if (text[i + j] != pattern[j])
+                break;
+        }
+        if (j == m)
+        {
+            cout << "Pattern found at position " << i + 1 << endl;
+        }
     }
-    if(!found) cout&lt;&lt;&quot;No match\n&quot;;
-}</code></pre>
+    return 0;
+}
+</code></pre>
 <h2>5. Student database: Bubble, Insertion, Quick sort, SGPA search, binary name search</h2>
 <p>Run in Ubuntu: <code>g++ p05.cpp -o p05 &amp;&amp; ./p05</code></p>
 <pre><code>#include &lt;bits/stdc++.h&gt;
