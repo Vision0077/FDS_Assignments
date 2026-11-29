@@ -619,62 +619,368 @@ int main()
 </code></pre>
 <h2>11. Singly linked list: music playlist</h2>
 <p>Run in Ubuntu: <code>g++ p11.cpp -o p11 &amp;&amp; ./p11</code></p>
-<pre><code>#include &lt;bits/stdc++.h&gt;
+<pre><code>
+#include <iostream>
+#include <string>
 using namespace std;
-struct N{ string s; N* nx; };
-N* h=0;
-void add(string s){                             // insert at end
-    N* n=new N{s,0};
-    if(!h) h=n; else { N* t=h; while(t-&gt;nx) t=t-&gt;nx; t-&gt;nx=n; }
+
+struct Node
+{
+    string song;
+    Node* next;
+};
+
+Node* head = NULL;
+
+// Add song
+void addSong(string name)
+{
+    Node* newNode = new Node;
+
+    newNode->song = name;
+    newNode->next = NULL;
+
+    if (head == NULL)
+    {
+        head = newNode;
+    }
+    else
+    {
+        Node* temp = head;
+
+        while (temp->next != NULL)
+        {
+            temp = temp->next;
+        }
+
+        temp->next = newNode;
+    }
+
+    cout << "Song added successfully!\n";
 }
-void del(string s){
-    N *t=h, *p=0;
-    while(t &amp;&amp; t-&gt;s!=s){ p=t; t=t-&gt;nx; }
-    if(!t){ cout&lt;&lt;&quot;Song not found\n&quot;; return; }
-    if(p) p-&gt;nx=t-&gt;nx; else h=t-&gt;nx;
-    delete t;
+
+// Display playlist
+void display()
+{
+    if (head == NULL)
+    {
+        cout << "Playlist is empty!\n";
+        return;
+    }
+
+    Node* temp = head;
+
+    cout << "\nPlaylist:\n";
+
+    while (temp != NULL)
+    {
+        cout << temp->song << endl;
+        temp = temp->next;
+    }
 }
-void find(string s){
-    int i=1;
-    for(N* t=h;t;t=t-&gt;nx,i++) if(t-&gt;s==s){ cout&lt;&lt;&quot;Found at position &quot;&lt;&lt;i&lt;&lt;&quot;\n&quot;; return; }
-    cout&lt;&lt;&quot;Not found\n&quot;;
+
+// Search song
+void searchSong(string name)
+{
+    Node* temp = head;
+    int position = 1;
+
+    while (temp != NULL)
+    {
+        if (temp->song == name)
+        {
+            cout << "Song found at position "
+                 << position << endl;
+            return;
+        }
+
+        temp = temp->next;
+        position++;
+    }
+
+    cout << "Song not found!\n";
 }
-void rev(){ N *p=0,*c=h,*n; while(c){ n=c-&gt;nx; c-&gt;nx=p; p=c; c=n; } h=p; }
-void show(){ int i=1; for(N* t=h;t;t=t-&gt;nx) cout&lt;&lt;i++&lt;&lt;&quot;. &quot;&lt;&lt;t-&gt;s&lt;&lt;&quot;\n&quot;; if(!h) cout&lt;&lt;&quot;Playlist empty\n&quot;; }
-int main(){
-    int c,n; string s;
-    do{
-        cout&lt;&lt;&quot;\n1.Create 2.Add 3.Delete 4.Search 5.Reverse 6.Display 0.Exit: &quot;; cin&gt;&gt;c;
-        if(c==1){ cout&lt;&lt;&quot;How many songs: &quot;; cin&gt;&gt;n; while(n--){ cout&lt;&lt;&quot;Song: &quot;; cin&gt;&gt;ws; getline(cin,s); add(s); } }
-        else if(c==2){ cout&lt;&lt;&quot;Song: &quot;; cin&gt;&gt;ws; getline(cin,s); add(s); }
-        else if(c==3){ cout&lt;&lt;&quot;Song: &quot;; cin&gt;&gt;ws; getline(cin,s); del(s); }
-        else if(c==4){ cout&lt;&lt;&quot;Song: &quot;; cin&gt;&gt;ws; getline(cin,s); find(s); }
-        else if(c==5) rev();
-        else if(c==6) show();
-    }while(c);
-}</code></pre>
+
+// Delete song
+void deleteSong(string name)
+{
+    Node* temp = head;
+    Node* prev = NULL;
+
+    while (temp != NULL && temp->song != name)
+    {
+        prev = temp;
+        temp = temp->next;
+    }
+
+    if (temp == NULL)
+    {
+        cout << "Song not found!\n";
+        return;
+    }
+
+    if (prev == NULL)
+    {
+        head = temp->next;
+    }
+    else
+    {
+        prev->next = temp->next;
+    }
+
+    delete temp;
+
+    cout << "Song deleted successfully!\n";
+}
+
+// Reverse playlist
+void reversePlaylist()
+{
+    Node* prev = NULL;
+    Node* current = head;
+    Node* next = NULL;
+
+    while (current != NULL)
+    {
+        next = current->next;
+        current->next = prev;
+        prev = current;
+        current = next;
+    }
+
+    head = prev;
+
+    cout << "Playlist reversed!\n";
+}
+
+int main()
+{
+    int choice;
+    string name;
+    do
+    {
+        cout << "\n===== MUSIC PLAYER =====";
+        cout << "\n1. Add Song";
+        cout << "\n2. Display Playlist";
+        cout << "\n3. Search Song";
+        cout << "\n4. Delete Song";
+        cout << "\n5. Reverse Playlist";
+        cout << "\n6. Exit";
+        cout << "\nEnter choice: ";
+        cin >> choice;
+        cin.ignore();
+        switch (choice)
+        {
+            case 1:
+                cout << "Enter song name: ";
+                getline(cin, name);
+                addSong(name);
+                break;
+            case 2:
+                display();
+                break;
+            case 3:
+                cout << "Enter song to search: ";
+                getline(cin, name);
+                searchSong(name);
+                break;
+            case 4:
+                cout << "Enter song to delete: ";
+                getline(cin, name);
+                deleteSong(name);
+                break;
+            case 5:
+                reversePlaylist();
+                break;
+
+            case 6:
+                cout << "Exiting Music Player...";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+    } while (choice != 6);
+    return 0;
+}
+</code></pre>
 <h2>12. Circular doubly linked list: photo gallery</h2>
 <p>Run in Ubuntu: <code>g++ p12.cpp -o p12</code></p>
-<pre><code>#include &lt;bits/stdc++.h&gt;
+<pre><code>
+#include <iostream>
+#include <string>
 using namespace std;
-struct N{ string s; N *nx, *pv; };
-N *h=0, *cur=0;                                 // circular doubly linked list
-void add(string s){
-    N* n=new N{s,0,0};
-    if(!h){ h=cur=n; n-&gt;nx=n-&gt;pv=n; }
-    else { N* t=h-&gt;pv; t-&gt;nx=n; n-&gt;pv=t; n-&gt;nx=h; h-&gt;pv=n; }
+
+struct Node
+{
+    string photo;
+    Node* next;
+    Node* prev;
+};
+
+Node* head = NULL;
+Node* current = NULL;
+
+// Add photo
+void addPhoto(string name)
+{
+    Node* newNode = new Node;
+
+    newNode->photo = name;
+
+    if (head == NULL)
+    {
+        head = newNode;
+        newNode->next = head;
+        newNode->prev = head;
+    }
+    else
+    {
+        Node* last = head->prev;
+
+        newNode->next = head;
+        newNode->prev = last;
+
+        last->next = newNode;
+        head->prev = newNode;
+    }
+
+    if (current == NULL)
+        current = head;
+
+    cout << "Photo added successfully!\n";
 }
-int main(){
-    int c; string s;
-    do{
-        cout&lt;&lt;&quot;\n1.Add photo 2.Next 3.Previous 4.Show all 5.Slideshow(loop) 0.Exit: &quot;; cin&gt;&gt;c;
-        if(c==1){ cout&lt;&lt;&quot;Photo name: &quot;; cin&gt;&gt;s; add(s); }
-        else if(c&gt;=2 &amp;&amp; c&lt;=5 &amp;&amp; !h) cout&lt;&lt;&quot;Gallery empty\n&quot;;
-        else if(c==2){ cur=cur-&gt;nx; cout&lt;&lt;&quot;Now: &quot;&lt;&lt;cur-&gt;s&lt;&lt;&quot;\n&quot;; }
-        else if(c==3){ cur=cur-&gt;pv; cout&lt;&lt;&quot;Now: &quot;&lt;&lt;cur-&gt;s&lt;&lt;&quot;\n&quot;; }
-        else if(c==4){ N* t=h; do{ cout&lt;&lt;t-&gt;s&lt;&lt;(t==cur?&quot;  &lt;-- current&quot;:&quot;&quot;)&lt;&lt;&quot;\n&quot;; t=t-&gt;nx; }while(t!=h); }
-        else if(c==5){ N* t=cur; for(int i=0;i&lt;10;i++){ cout&lt;&lt;t-&gt;s&lt;&lt;&quot; -&gt; &quot;; t=t-&gt;nx; } cout&lt;&lt;&quot;...\n&quot;; }
-    }while(c);
-}</code></pre>
+
+// Next photo
+void nextPhoto()
+{
+    if (head == NULL)
+    {
+        cout << "Gallery is empty!\n";
+        return;
+    }
+
+    current = current->next;
+
+    cout << "Current Photo: " << current->photo << endl;
+}
+
+// Previous photo
+void previousPhoto()
+{
+    if (head == NULL)
+    {
+        cout << "Gallery is empty!\n";
+        return;
+    }
+
+    current = current->prev;
+
+    cout << "Current Photo: " << current->photo << endl;
+}
+
+// Display photos forward
+void displayForward()
+{
+    if (head == NULL)
+    {
+        cout << "Gallery is empty!\n";
+        return;
+    }
+
+    Node* temp = head;
+
+    cout << "Photos: ";
+
+    do
+    {
+        cout << temp->photo << " ";
+        temp = temp->next;
+
+    } while (temp != head);
+
+    cout << endl;
+}
+
+// Display photos backward
+void displayBackward()
+{
+    if (head == NULL)
+    {
+        cout << "Gallery is empty!\n";
+        return;
+    }
+
+    Node* temp = head->prev;
+
+    cout << "Photos in reverse: ";
+
+    do
+    {
+        cout << temp->photo << " ";
+        temp = temp->prev;
+
+    } while (temp != head->prev);
+
+    cout << endl;
+}
+
+int main()
+{
+    int choice;
+    string name;
+
+    do
+    {
+        cout << "\n===== PHOTO GALLERY =====";
+        cout << "\n1. Add Photo";
+        cout << "\n2. Next Photo";
+        cout << "\n3. Previous Photo";
+        cout << "\n4. Display Forward";
+        cout << "\n5. Display Backward";
+        cout << "\n6. Exit";
+
+        cout << "\nEnter choice: ";
+        cin >> choice;
+
+        cin.ignore();
+
+        switch (choice)
+        {
+            case 1:
+                cout << "Enter photo name: ";
+                getline(cin, name);
+                addPhoto(name);
+                break;
+
+            case 2:
+                nextPhoto();
+                break;
+
+            case 3:
+                previousPhoto();
+                break;
+
+            case 4:
+                displayForward();
+                break;
+
+            case 5:
+                displayBackward();
+                break;
+
+            case 6:
+                cout << "Exiting Gallery...";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
+</code></pre>
 </body>
 </html>
