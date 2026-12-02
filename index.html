@@ -195,58 +195,276 @@ int main()
 </code></pre>
 <h2>5. Student database: Bubble, Insertion, Quick sort, SGPA search, binary name search</h2>
 <p>Run in Ubuntu: <code>g++ p05.cpp -o p05 &amp;&amp; ./p05</code></p>
-<pre><code>#include &lt;bits/stdc++.h&gt;
+<pre><code>
+#include <iostream>
+#include <string>
+#include <algorithm>
 using namespace std;
-struct S{ int r; string n; float g; };
-const int N=15;
-S s[N]={{23,&quot;Amit&quot;,8.5},{5,&quot;Neha&quot;,9.1},{41,&quot;Rahul&quot;,7.8},{17,&quot;Sneha&quot;,9.1},{2,&quot;Karan&quot;,8.2},
-        {33,&quot;Pooja&quot;,8.5},{9,&quot;Rohit&quot;,7.2},{28,&quot;Anita&quot;,9.4},{12,&quot;Vikas&quot;,6.9},{36,&quot;Priya&quot;,8.9},
-        {4,&quot;Sagar&quot;,8.2},{19,&quot;Meera&quot;,9.6},{45,&quot;Arjun&quot;,7.8},{8,&quot;Kiran&quot;,8.0},{30,&quot;Divya&quot;,9.0}};
 
-void show(S a[],int n){ for(int i=0;i&lt;n;i++) printf(&quot;%-4d %-8s %.1f\n&quot;,a[i].r,a[i].n.c_str(),a[i].g); }
+struct Student
+{
+    int rollNo;
+    string name;
+    float sgpa;
+};
 
-void bubble(S a[],int n){                       // by roll no, ascending
-    for(int i=0;i&lt;n-1;i++)
-        for(int j=0;j&lt;n-1-i;j++)
-            if(a[j].r&gt;a[j+1].r) swap(a[j],a[j+1]);
-}
-void insertion(S a[],int n){                    // by name, A-Z
-    for(int i=1;i&lt;n;i++){
-        S k=a[i]; int j=i-1;
-        while(j&gt;=0 &amp;&amp; a[j].n&gt;k.n){ a[j+1]=a[j]; j--; }
-        a[j+1]=k;
+Student s[15];
+
+// Function to display all students
+void display()
+{
+    cout << "\nRoll No\tName\t\tSGPA\n";
+
+    for (int i = 0; i < 15; i++)
+    {
+        cout << s[i].rollNo << "\t"
+             << s[i].name << "\t\t"
+             << s[i].sgpa << endl;
     }
 }
-void quick(S a[],int l,int h){                  // by SGPA, descending
-    if(l&gt;=h) return;
-    float p=a[h].g; int i=l-1;
-    for(int j=l;j&lt;h;j++) if(a[j].g&gt;p) swap(a[++i],a[j]);
-    swap(a[i+1],a[h]);
-    quick(a,l,i); quick(a,i+2,h);
+
+// 1. Bubble Sort by Roll Number
+void bubbleSort()
+{
+    for (int i = 0; i < 14; i++)
+    {
+        for (int j = 0; j < 14 - i; j++)
+        {
+            if (s[j].rollNo > s[j + 1].rollNo)
+            {
+                swap(s[j], s[j + 1]);
+            }
+        }
+    }
+
+    cout << "\nStudents sorted by Roll Number:\n";
+    display();
 }
-int main(){
-    int c; S t[N];
-    do{
-        cout&lt;&lt;&quot;\n1.Roll call(Bubble) 2.Alphabetical(Insertion) 3.Top 10(Quick) 4.Search SGPA 5.Search name(Binary) 0.Exit: &quot;;
-        cin&gt;&gt;c; copy(s,s+N,t);
-        if(c==1){ bubble(t,N); show(t,N); }
-        else if(c==2){ insertion(t,N); show(t,N); }
-        else if(c==3){ quick(t,0,N-1); show(t,10); }
-        else if(c==4){
-            float g; cout&lt;&lt;&quot;SGPA: &quot;; cin&gt;&gt;g; bool f=0;
-            for(int i=0;i&lt;N;i++) if(fabs(t[i].g-g)&lt;0.01){ show(t+i,1); f=1; }
-            if(!f) cout&lt;&lt;&quot;None\n&quot;;
+
+// 2. Insertion Sort by Name
+void insertionSort()
+{
+    for (int i = 1; i < 15; i++)
+    {
+        Student key = s[i];
+        int j = i - 1;
+
+        while (j >= 0 && s[j].name > key.name)
+        {
+            s[j + 1] = s[j];
+            j--;
         }
-        else if(c==5){                          // binary search (iterative) on sorted names, prefix match
-            string k; cout&lt;&lt;&quot;Name/prefix: &quot;; cin&gt;&gt;k; insertion(t,N);
-            int lo=0, hi=N;
-            while(lo&lt;hi){ int m=(lo+hi)/2; if(t[m].n.compare(0,k.size(),k)&lt;0) lo=m+1; else hi=m; }
-            bool f=0;
-            for(;lo&lt;N &amp;&amp; t[lo].n.compare(0,k.size(),k)==0;lo++){ show(t+lo,1); f=1; }
-            if(!f) cout&lt;&lt;&quot;Not found\n&quot;;
+
+        s[j + 1] = key;
+    }
+
+    cout << "\nStudents sorted Alphabetically:\n";
+    display();
+}
+
+// Partition function for Quick Sort
+int partition(int low, int high)
+{
+    float pivot = s[high].sgpa;
+    int i = low - 1;
+
+    for (int j = low; j < high; j++)
+    {
+        if (s[j].sgpa > pivot)
+        {
+            i++;
+            swap(s[i], s[j]);
         }
-    }while(c);
-}</code></pre>
+    }
+
+    swap(s[i + 1], s[high]);
+    return i + 1;
+}
+
+// 3. Quick Sort by SGPA (Descending Order)
+void quickSort(int low, int high)
+{
+    if (low < high)
+    {
+        int pi = partition(low, high);
+
+        quickSort(low, pi - 1);
+        quickSort(pi + 1, high);
+    }
+}
+
+// 4. Search students by SGPA
+void searchSGPA()
+{
+    float value;
+    bool found = false;
+
+    cout << "\nEnter SGPA to search: ";
+    cin >> value;
+
+    cout << "\nStudents with SGPA " << value << ":\n";
+
+    for (int i = 0; i < 15; i++)
+    {
+        if (s[i].sgpa == value)
+        {
+            cout << s[i].rollNo << "\t"
+                 << s[i].name << "\t"
+                 << s[i].sgpa << endl;
+
+            found = true;
+        }
+    }
+
+    if (!found)
+    {
+        cout << "No student found with this SGPA.\n";
+    }
+}
+
+// 5. Non-recursive Binary Search by Name
+void binarySearch()
+{
+    string key;
+
+    cout << "\nEnter student name to search: ";
+    cin >> key;
+
+    int low = 0;
+    int high = 14;
+    int mid;
+    int position = -1;
+
+    while (low <= high)
+    {
+        mid = (low + high) / 2;
+
+        if (s[mid].name == key)
+        {
+            position = mid;
+            break;
+        }
+        else if (s[mid].name < key)
+        {
+            low = mid + 1;
+        }
+        else
+        {
+            high = mid - 1;
+        }
+    }
+
+    if (position == -1)
+    {
+        cout << "Student not found.\n";
+        return;
+    }
+
+    // Find the first occurrence of the name
+    int start = position;
+    while (start > 0 && s[start - 1].name == key)
+    {
+        start--;
+    }
+
+    // Display all matching students
+    cout << "\nMatching student records:\n";
+
+    while (start < 15 && s[start].name == key)
+    {
+        cout << s[start].rollNo << "\t"
+             << s[start].name << "\t"
+             << s[start].sgpa << endl;
+
+        start++;
+    }
+}
+
+int main()
+{
+    cout << "Enter details of 15 students:\n";
+
+    for (int i = 0; i < 15; i++)
+    {
+        cout << "\nStudent " << i + 1 << endl;
+
+        cout << "Enter Roll Number: ";
+        cin >> s[i].rollNo;
+
+        cout << "Enter Name: ";
+        cin >> s[i].name;
+
+        cout << "Enter SGPA: ";
+        cin >> s[i].sgpa;
+    }
+
+    int choice;
+
+    do
+    {
+        cout << "\n\n===== STUDENT DATABASE =====\n";
+        cout << "1. Sort by Roll Number (Bubble Sort)\n";
+        cout << "2. Sort Alphabetically (Insertion Sort)\n";
+        cout << "3. Display Top 10 Toppers (Quick Sort)\n";
+        cout << "4. Search by SGPA\n";
+        cout << "5. Search by Name (Binary Search)\n";
+        cout << "6. Display All Students\n";
+        cout << "0. Exit\n";
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice)
+        {
+            case 1:
+                bubbleSort();
+                break;
+
+            case 2:
+                insertionSort();
+                break;
+
+            case 3:
+                quickSort(0, 14);
+
+                cout << "\nTop 10 Toppers:\n";
+                cout << "Roll No\tName\t\tSGPA\n";
+
+                for (int i = 0; i < 10; i++)
+                {
+                    cout << s[i].rollNo << "\t"
+                         << s[i].name << "\t\t"
+                         << s[i].sgpa << endl;
+                }
+                break;
+
+            case 4:
+                searchSGPA();
+                break;
+
+            case 5:
+                // Binary search requires alphabetical order
+                insertionSort();
+                binarySearch();
+                break;
+
+            case 6:
+                display();
+                break;
+
+            case 0:
+                cout << "Exiting program...\n";
+                break;
+
+            default:
+                cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
+</code></pre>
 <h2>6. Queue using array: print job scheduling</h2>
 <p>Run in Ubuntu: <code>g++ p06.cpp -o p06 &amp;&amp; ./p06</code></p>
 <pre><code>#include <iostream>
