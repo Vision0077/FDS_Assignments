@@ -65,51 +65,60 @@ int main(){
 <h2>2. Menu-driven calculator</h2>
 <p>Run in Ubuntu: <code>g++ p02.cpp -o p02 &amp;&amp; ./p02</code></p>
 <pre><code>
-#include <iostream>
+include <iostream>
+include <cmath>
 using namespace std;
-int main(){
-    int choice;
+
+int main()
+{
+    int ch;
     float a, b;
-    do{
-        cout << "\n===== CALCULATOR =====";
-        cout << "\n1. Addition";
-        cout << "\n2. Subtraction";
-        cout << "\n3. Multiplication";
-        cout << "\n4. Division";
-        cout << "\n5. Exit";
-        cout << "\nEnter your choice: ";
-        cin >> choice;
-        if (choice >= 1 && choice <= 4)
-        {
-            cout << "Enter two numbers: ";
-            cin >> a >> b;
-        }
-        switch (choice)
-        {
-            case 1:
-                cout << "Result = " << a + b;
-                break;
-            case 2:
-                cout << "Result = " << a - b;
-                break;
-            case 3:
-                cout << "Result = " << a * b;
-                break;
-            case 4:
-                if (b != 0)
-                    cout << "Result = " << a / b;
-                else
-                    cout << "Division by zero is not allowed.";
-                break;
-            case 5:
-                cout << "Exiting calculator...";
-                break;
-            default:
-                cout << "Invalid choice!";
-        }
-    } while (choice != 5);
+
+    cout << "1. Addition\n";
+    cout << "2. Subtraction\n";
+    cout << "3. Multiplication\n";
+    cout << "4. Division\n";
+    cout << "5. Sin\n";
+    cout << "6. Cos\n";
+    cout << "7. Tan\n";
+
+    cout << "Enter choice: ";
+    cin >> ch;
+
+    if(ch >= 5 && ch <= 7)
+    {
+        cout << "Enter angle in degrees: ";
+        cin >> a;
+        a = a * 3.14159 / 180;
+    }
+    else
+    {
+        cout << "Enter two numbers: ";
+        cin >> a >> b;
+    }
+
+    switch(ch)
+    {
+        case 1: cout << a+b; break;
+        case 2: cout << a-b; break;
+        case 3: cout << a*b; break;
+        case 4:
+            if(b != 0)
+                cout << a/b;
+            else
+                cout << "Cannot divide by zero";
+            break;
+
+        case 5: cout << sin(a); break;
+        case 6: cout << cos(a); break;
+        case 7: cout << tan(a); break;
+
+        default: cout << "Invalid choice";
+    }
+
     return 0;
 }
+
 </code></pre>
 <h2>3. Cricket scores: combine, total, highest</h2>
 <p>Run in Ubuntu: <code>g++ p03.cpp -o p03 &amp;&amp; ./p03</code></p>
